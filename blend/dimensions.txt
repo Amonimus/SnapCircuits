@@ -1,0 +1,8 @@
+width: 0.5 radius
+layer: 0.1
+connectors: 0.1-0.2 height
+base width: 0.25 radius
+wire: 0.05 width
+
+blue: #007FFFFF
+white: #E7E7E7FF
