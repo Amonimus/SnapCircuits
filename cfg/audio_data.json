@@ -1,0 +1,10 @@
+{
+	"snd_click": {
+		"file": "res://snd/Click.wav",
+		"volume": 0.8
+	},
+	"snd_snap": {
+		"file": "res://snd/Snap.mp3",
+		"volume": 0.8
+	},
+}

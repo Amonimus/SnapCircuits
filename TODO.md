@@ -1,0 +1,12 @@
+- Either ensure Blender objects are facing DOWN or make a more flexible system.
+- Try to set up so classes would have their names and vice versa for components correspondence; Just set up a static getter.
+- Make composite platforms.
+- Use settings JSOn to set an platform's base color.
+- Generate 2D view. Each component requires a sprite.
+- Come up with some background music.
+- Improve the menu. Add settings, saving, and submenu.
+- Save & load
+- Allow resizing the board from a menu.
+- Come up with step-by-step propagation
+- Subcomponent editor
+- This simulation makes dead-end wires active as long as they are connected to the loop, basically an AC setting. Add a second setting to back-propagate current to cu off dead-ends.

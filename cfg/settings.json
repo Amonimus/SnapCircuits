@@ -1,0 +1,20 @@
+{
+	"version": "0.1",
+	"debug_messages": true,
+	"music_volume": 1.0,
+	"sound_volume": 1.0,
+	"components": {
+		"Platform": {
+			"path": "res://obj/Platform1x1.glb"
+		},
+		"Power": {
+			"path": "res://obj/Platform1x2.glb"
+		},
+		"Ground": {
+			"path": "res://obj/Platform1x2.glb"
+		},
+		"Light": {
+			"path": "res://obj/Platform1x3.glb"
+		}
+	}
+}

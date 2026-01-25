@@ -8,13 +8,20 @@ extends Button
 #endregion
 #region Overrides
 
+func _init(_text: String) -> void:
+	text = _text
+
 func _ready() -> void:
 	pressed.connect(_button_pressed)
 
-func _button_pressed():
-	if text == "Node":
-		scene.ghost.apply_color(Color.RED)
-	elif text == "Connector":
-		scene.ghost.apply_color(Color.BLUE)
+func _button_pressed() -> void:
+	if text == "Platform":
+		scene.ghost.change_ghost(Platform, "Platform")
+	elif text == "Power":
+		scene.ghost.change_ghost(Power, "Power")
+	elif text == "Ground":
+		scene.ghost.change_ghost(Ground, "Ground")
+	elif text == "Light":
+		scene.ghost.change_ghost(Light, "Light")
 
 #endregion
