@@ -3,7 +3,7 @@ class_name Light
 extends Electric
 #region Overrides
 
-@onready var lightbulb: OmniLight3D = Utils.quick_add(self, OmniLight3D)
+@onready var omnilight: OmniLight3D = Utils.quick_add(self, OmniLight3D)
 
 #endregion
 #region Overrides
@@ -13,13 +13,16 @@ func _init(_x: int, _y: int, _z: int) -> void:
 	convert_blender(model_path)
 	apply_color(Color.RED)
 	add_port(Vector2i(0, -2))
+	var results: Array[StaticBody3D] = convert_blender("res://obj/Lightbulb.glb")
+	for result in results:
+		result.position.z = -1
 
 func _ready() -> void:
-	lightbulb.position.z = -1
-	lightbulb.position.y = 1
-	lightbulb.light_color = Color.YELLOW
-	lightbulb.omni_range = 2
-	lightbulb.light_energy = 2
+	omnilight.position.z = -1
+	omnilight.position.y = 1
+	omnilight.light_color = Color.YELLOW
+	omnilight.omni_range = 2
+	omnilight.light_energy = 2
 	activate()
 
 func _get_size() -> Vector2i:
@@ -46,8 +49,9 @@ func set_ground(_ground_v: float) -> void:
 ## If Voltage is provided
 func activate() -> void:
 	if power_v > 0 and ground_v > 0:
-		lightbulb.visible = true
+		omnilight.light_energy = power_v
+		omnilight.visible = true
 	else:
-		lightbulb.visible = false
+		omnilight.visible = false
 
 #endregion

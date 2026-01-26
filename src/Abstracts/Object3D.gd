@@ -79,8 +79,9 @@ func change_mesh_transparency(mesh: MeshInstance3D, alpha: float) -> void:
 	_override_mesh_material(mesh, material)
 
 ## Generates a series of StaticBody3D from PackedScene, optionally with a Collider.
-func convert_blender(path: String, with_collision: bool = true) -> void:
+func convert_blender(path: String, with_collision: bool = true) -> Array[StaticBody3D]:
 	Debugger.debug("Loading blender :", path)
+	var results: Array[StaticBody3D] = []
 	var blender_collection: Node3D = load(path).instantiate()
 	for object in blender_collection.get_children():
 		if object is MeshInstance3D:
@@ -99,7 +100,9 @@ func convert_blender(path: String, with_collision: bool = true) -> void:
 			blender_collection.remove_child(object)
 
 			static_body.add_child(object)
+			results.append(static_body)
 			add_child(static_body)
 	blender_collection.free()
+	return results
 
 #endregion

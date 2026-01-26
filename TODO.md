@@ -10,3 +10,8 @@
 - Come up with step-by-step propagation
 - Subcomponent editor
 - This simulation makes dead-end wires active as long as they are connected to the loop, basically an AC setting. Add a second setting to back-propagate current to cu off dead-ends.
+- In-game tutorial, documentation and layouts
+- Floor select options
+- 3D minimap to validate grid array
+- Add a start coordinate marker
+- Right click deletion is buggy
