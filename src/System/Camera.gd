@@ -162,4 +162,3 @@ func remove_piece(cursor_collider: StaticBody3D) -> void:
 	var component = cursor_collider.get_parent()
 	if component is Component:
 		component.delete()
-		scene.board.LayoutChanged.emit()

@@ -1,18 +1,10 @@
 class_name ModeButton
-extends Button
-#region Vars
-
-##Root
-@onready var scene: RootScene = get_tree().get_current_scene()
-
-#endregion
+extends DropdownButton
 #region Overrides
 
-func _init(_text: String) -> void:
-	text = _text
-
 func _ready() -> void:
-	pressed.connect(_button_pressed)
+	super()
+	menu.ComponentSelected.connect(highlight)
 
 func _button_pressed() -> void:
 	if text == "Idle":
@@ -21,5 +13,6 @@ func _button_pressed() -> void:
 		scene.camera.click_mode = Camera.ClickMode.ADD
 	elif text == "Remove":
 		scene.camera.click_mode = Camera.ClickMode.REMOVE
+	scene.menu.ComponentSelected.emit(self)
 
 #endregion

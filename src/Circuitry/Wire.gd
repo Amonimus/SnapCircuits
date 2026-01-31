@@ -23,12 +23,15 @@ func change_wire_color(color: Color) -> void:
 
 ## Applies color to the wire depending on the voltage
 func color_wire() -> void:
-	if from.power_v > 0 and from.ground_v > 0:
-		change_wire_color(Color.YELLOW)
-	elif from.power_v > 0 and from.ground_v == 0:
-		change_wire_color(Color.GREEN)
-	elif from.power_v == 0 and from.ground_v > 0:
-		change_wire_color(Color.BLUE)
+	if from:
+		if from.power_v > 0 and from.ground_v > 0:
+			change_wire_color(Color.YELLOW)
+		elif from.power_v > 0 and from.ground_v == 0:
+			change_wire_color(Color.GREEN)
+		elif from.power_v == 0 and from.ground_v > 0:
+			change_wire_color(Color.BLUE)
+		else:
+			change_wire_color(Color.WHITE)
 	else:
 		change_wire_color(Color.WHITE)
 

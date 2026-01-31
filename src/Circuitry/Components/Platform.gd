@@ -22,6 +22,21 @@ func power_propagate(_power_v, _ground_v) -> void:
 		Debugger.debug(self, " ", data, " Handling connector from ", connector.from.data, " to ", connector.to.data)
 		connector.power_propagate(_power_v, _ground_v)
 
+func delete() -> void:
+	#TODO: Creates materials bug
+	for this_connector in connectors:
+		var neighbour: Platform = this_connector.to
+		for other_connector in neighbour.connectors:
+			if other_connector.to == self:
+				other_connector.to = null
+				neighbour.connectors.erase(other_connector)
+				other_connector.delete()
+			if other_connector.from == self:
+				other_connector.from = null
+				neighbour.connectors.erase(other_connector)
+				other_connector.delete()
+	super()
+
 #endregion
 #region Methods
 

@@ -1,4 +1,4 @@
-## A grid piece that can be placed on the grid.
+## A 3D [GridPiece] that specifically works with the [Grid].
 @abstract
 class_name Component
 extends GridPiece
@@ -20,30 +20,13 @@ var pillars: Array[Pillar] = []
 func _init(_x: int, _y: int, _z: int) -> void:
 	Debugger.debug("Creating component "+classname+" at: ", str(data))
 	super(_x, _y, _z)
-	add_pillars()
+	_add_pillars()
 
 #endregion
 #region Methods
 
-## Gets list of surrounding components.
-func neighbours() -> Array[Component]:
-	var nodes: Array[Component] = []
-	if top:
-		nodes.append(top)
-	if bottom:
-		nodes.append(bottom)
-	if south:
-		nodes.append(south)
-	if north:
-		nodes.append(north)
-	if west:
-		nodes.append(west)
-	if east:
-		nodes.append(east)
-	return nodes
-
 ## Adds pillars object
-func add_pillars() -> void:
+func _add_pillars() -> void:
 	for _x in range(size.x):
 		for _y in range(size.y):
 			var pillar: Pillar = Utils.quick_add(self, Pillar, _x-get_anchor().x, _y-get_anchor().y)
@@ -56,7 +39,12 @@ func delete() -> void:
 	for _x in range(size.x):
 		for _y in range(size.y):
 			scene.board.grid.set_at(null, x+_x, y+_y, z)
+
 	scene.board.components.remove_child(self)
+	for mesh in meshes:
+		MeshUtils.override_mesh_material(mesh, null)
+
 	queue_free()
+	scene.board.LayoutChanged.emit()
 
 #endregion

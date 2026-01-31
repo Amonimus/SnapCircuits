@@ -31,4 +31,10 @@ func _get_data() -> Dictionary:
 		"to": {"x": to.x, "y": to.y},
 	}
 
+func delete():
+	for mesh in meshes:
+		MeshUtils.override_mesh_material(mesh, null)
+		mesh.queue_free()
+	queue_free()
+
 #endregion

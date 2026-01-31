@@ -33,11 +33,9 @@ func initialize_grid() -> void:
 		grid[x] = grid_y
 
 ## Adds an object to the grid.
-func set_at(component: Component, x: int, y: int, z: int) -> void:
-	Debugger.info("Add ", component, " to: ", x, " ", y, " ", z)
-	for _x in range(component.size.x):
-		for _y in range(component.size.y):
-			grid[x+_x][y+_y][z] = component
+func set_at(object, x: int, y: int, z: int) -> void:
+	Debugger.info("Set ", object, " to: ", x, " ", y, " ", z)
+	grid[x][y][z] = object
 
 ## Returns an object from the grid.
 func get_at(x: int, y: int, z: int):

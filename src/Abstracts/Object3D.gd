@@ -29,7 +29,7 @@ var coordinates: Vector3i:
 var meshes: Array[MeshInstance3D]
 
 ## Component's centering offset.
-#TODO: Making these asvariables with getters didn't work due to a Godot bug.
+#TODO: Making these as variables with getters didn't work due to a Godot bug.
 static func get_anchor() -> Vector2i:
 	return Vector2i(0, 0)
 
