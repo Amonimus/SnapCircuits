@@ -6,6 +6,12 @@ extends Node3D
 ## Parameters
 var settings: Dictionary = preload("res://cfg/settings.json").data
 
+## Resource library
+@onready var library: ResourceLibrary = Utils.quick_add(self, ResourceLibrary)
+
+## The 3D Camera.
+@onready var camera: Camera = Utils.quick_add(self, Camera)
+
 ## Current cursor object.
 @onready var ghost: Ghost = Utils.quick_add(self, Ghost)
 
@@ -18,14 +24,16 @@ var settings: Dictionary = preload("res://cfg/settings.json").data
 ## The HUD menu.
 @onready var menu: Menu = Utils.quick_add(self, Menu)
 
-## The 3D Camera.
-@onready var camera: Camera = Utils.quick_add(self, Camera)
+## Triggers when mouse is hovering over object
+signal ObjectHighlighted(object: Object3D)
 
 #endregion
 #region Overrides
 
 func _ready() -> void:
 	camera.position = Vector3(0, 5, 7)
+	var decal: MeshInstance3D = MeshUtils.create_decal("res://obj/Coordinates.png", Vector3(0, 1, 0))
+	board.add_child(decal)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
@@ -44,7 +52,12 @@ func toggle_menu(event: InputEventKey) -> void:
 
 ## If ESC is pressed, close.
 func check_quit(event: InputEventKey) -> void:
-	if event.key_label == KEY_ESCAPE:
+	if event.key_label == KEY_ESCAPE and event.pressed and event.echo == false:
 		get_tree().quit()
+	if event.key_label == KEY_Q and event.pressed and event.echo == false:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		else:
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 #endregion

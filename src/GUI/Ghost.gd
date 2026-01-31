@@ -3,7 +3,7 @@ extends Object3D
 #region Var
 
 ##Current object for cursor
-var component: Object
+var component: GDScript
 
 #endregion
 #region Overrides
@@ -12,15 +12,18 @@ func _ready() -> void:
 	change_ghost(Platform, "Platform")
 
 #endregion
-#region Funcs
+#region Methods
 
 ## Switches the ghost to a new component
-func change_ghost(component_class: Object, component_name: String) -> void:
+func change_ghost(component_class: GDScript, component_name: String) -> void:
 	component = component_class
-
-	var ghost_path: String = get_model_path(component_name)
 	Utils.free_children(self)
-	convert_blender(ghost_path, false)
+	meshes.clear()
+	var model_path: String = get_model_path(component_name)
+	var results = apply_blender(model_path, false)
+	for result in results:
+		result.position.x = -component_class.get_offset().x-component_class.get_anchor().x
+		result.position.z = -component_class.get_offset().y-component_class.get_anchor().y
 	apply_transparnecy(0.5)
 
 #endregion

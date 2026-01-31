@@ -1,22 +1,21 @@
-## General class for game's object
+## General class for game's objects.
 @abstract
 class_name Object3D
 extends Node3D
 #region Vars
 
-## Root
-@onready var scene: RootScene = get_tree().get_current_scene()
-
-## Returns the object's own name.
+## Returns the object's own class name.
 var classname: String:
+	#TODO: Come up with a way to make it static
 	get:
 		return get_script().get_global_name()
 
-## Path to its Blender GLB file.
-static var model_path: String:
-	get = _get_path
-static func _get_path() -> String:
-	return "res://obj/Platform1x1.glb"
+## The root node.
+@onready var scene: RootScene = get_tree().get_current_scene()
+
+## Object's configuration JSON.
+#TODO: A file is going to be loaded for every object instead of once?
+static var config: Dictionary = preload("res://cfg/settings.json").data
 
 ## Vertical offset between Z layers.
 var layer_height: float = 0.2
@@ -26,83 +25,106 @@ var coordinates: Vector3i:
 	get:
 		return Vector3i(int(position.x), int(position.z), int(position.y / layer_height))
 
+## A list of object's meshes.
+var meshes: Array[MeshInstance3D]
+
+## Component's centering offset.
+#TODO: Making these asvariables with getters didn't work due to a Godot bug.
+static func get_anchor() -> Vector2i:
+	return Vector2i(0, 0)
+
+## Component's model offset.
+static func get_offset() -> Vector2i:
+	return Vector2i(0, 0)
+
+## A node to temporary save the 3D outline.
+@onready var highlights: Node3D = Utils.quick_add(self, Node3D)
+
 #endregion
 #region Overrides
+
+func _ready() -> void:
+	scene.ObjectHighlighted.connect(_on_something_highlighted)
 
 func _to_string() -> String:
 	return classname
 
-#endregion
-#region Funcs
+func _on_something_highlighted(piece: Object3D) -> void:
+	if piece == self:
+		apply_highlight()
+	else:
+		remove_highlight()
 
-## GetsGLB path from settings
-func get_model_path(component_name: String) -> String:
-	return scene.settings.components[component_name].path
+#endregion
+#region Methods
+
+## Loads and adds meshes based on GLB file.
+func apply_blender(path: String, with_collision: bool = true) -> Array[StaticBody3D]:
+	var bodies: Array[StaticBody3D] = convert_blender(path, with_collision)
+	apply_model(bodies)
+	return bodies
 
 ## Recolors the entire object.
 func apply_color(color: Color) -> void:
-	var new_material: StandardMaterial3D = _make_material(color)
-	for body in get_children():
-		if body is StaticBody3D:
-			for child in body.get_children():
-				if child is MeshInstance3D:
-					_override_mesh_material(child, new_material)
+	var new_material: StandardMaterial3D = MeshUtils.create_material(color)
+	for mesh in meshes:
+		MeshUtils.override_mesh_material(mesh, new_material)
+
+## Adds [StaticBody] from an array to the object.
+func apply_model(bodies: Array[StaticBody3D]):
+	for body in bodies:
+		add_child(body)
+
+## Creates a 3D outline.
+func apply_highlight() -> void:
+	remove_highlight()
+	var color: Color = Color(1, 1, 0, 0.5)
+	var new_material: StandardMaterial3D = MeshUtils.create_material(color)
+	for mesh in meshes:
+		var highlight_mesh: MeshInstance3D = mesh.duplicate()
+		highlight_mesh.scale = highlight_mesh.scale * 1.1
+		MeshUtils.override_mesh_material(highlight_mesh, new_material)
+		highlights.add_child(highlight_mesh)
 
 ## Changes transparncy of the object.
 func apply_transparnecy(alpha: float) -> void:
-	for body in get_children():
-		if body is StaticBody3D:
-			for child in body.get_children():
-				if child is MeshInstance3D:
-					change_mesh_transparency(child, alpha)
+	for mesh in meshes:
+		MeshUtils.change_mesh_transparency(mesh, alpha)
 
-## Creates a new material node of specified color.
-func _make_material(color: Color) -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = color
-	return material
+## Gets GLB path from the settings.
+#TODO: Make a Component method
+func get_model_path(component_name: String) -> String:
+	return config.components[component_name].model_path
 
-## Gets mesh's albedo color.
-func _get_mesh_color(mesh: MeshInstance3D) -> Color:
-	var material: StandardMaterial3D = mesh.get_active_material(0)
-	return material.albedo_color
-
-## Replaces mesh's material with a new one.
-func _override_mesh_material(mesh: MeshInstance3D, material: StandardMaterial3D) -> void:
-	mesh.set_surface_override_material(0, material)
-
-## Replaces object's material with a transparent version.
-func change_mesh_transparency(mesh: MeshInstance3D, alpha: float) -> void:
-	var material: StandardMaterial3D = _make_material(_get_mesh_color(mesh))
-	material.albedo_color.a = alpha
-	_override_mesh_material(mesh, material)
-
-## Generates a series of StaticBody3D from PackedScene, optionally with a Collider.
+## Generates a series of [StaticBody3D] from [PackedScene], optionally with [CollisionShape3D].
 func convert_blender(path: String, with_collision: bool = true) -> Array[StaticBody3D]:
-	Debugger.debug("Loading blender :", path)
-	var results: Array[StaticBody3D] = []
-	var blender_collection: Node3D = load(path).instantiate()
-	for object in blender_collection.get_children():
-		if object is MeshInstance3D:
+	Debugger.debug("Loading blender: ", path)
+	var bodies: Array[StaticBody3D] = []
+	#TODO: Loading models on repeat it bad, just make a library instead
+	var blender_collection: Node3D = scene.library.load_resource(path).duplicate(true)
+	for mesh in blender_collection.get_children():
+		if mesh is MeshInstance3D:
+			meshes.append(mesh)
 			var static_body: StaticBody3D = StaticBody3D.new()
+			static_body.position.x = -get_offset().x-get_anchor().x
+			static_body.position.z = -get_offset().y-get_anchor().y
 
 			if with_collision:
-				# Generate collision mask from mesh.
-				var collision_shape: CollisionShape3D = Utils.quick_add(static_body, CollisionShape3D)
-
-				var shape: ConcavePolygonShape3D = object.mesh.create_trimesh_shape()
-				collision_shape.shape = shape
-				collision_shape.transform = object.transform
+				MeshUtils.create_collision(mesh, static_body)
 
 			# Instantiated nodes need to be fully detached first.
-			object.owner = null
-			blender_collection.remove_child(object)
+			mesh.owner = null
+			blender_collection.remove_child(mesh)
+			static_body.add_child(mesh)
 
-			static_body.add_child(object)
-			results.append(static_body)
-			add_child(static_body)
+			bodies.append(static_body)
+
 	blender_collection.free()
-	return results
+
+	return bodies
+
+## Removes the 3D outline.
+func remove_highlight() -> void:
+	Utils.free_children(highlights)
 
 #endregion

@@ -11,7 +11,7 @@ var from: Electric
 var to: Electric
 
 #endregion
-#region Funcs
+#region Methods
 
 ## Changes object's wire color.
 func change_wire_color(color: Color) -> void:
@@ -19,7 +19,7 @@ func change_wire_color(color: Color) -> void:
 	if wire:
 		var material: StandardMaterial3D = StandardMaterial3D.new()
 		material.albedo_color = color
-		_override_mesh_material(wire, material)
+		MeshUtils.override_mesh_material(wire, material)
 
 ## Applies color to the wire depending on the voltage
 func color_wire() -> void:
@@ -32,42 +32,19 @@ func color_wire() -> void:
 	else:
 		change_wire_color(Color.WHITE)
 
-## Propagnates power voltage.
-func set_power(power_v: float) -> void:
+## Applies power voltage.
+func power_propagate(power_v, ground_v) -> void:
 	color_wire()
+	if to and from:
+		Debugger.debug(self, " ", to, " ", to.data, " port is connected below with ", from, " ", from.data)
+	Debugger.debug("Passing power: " + str(power_v) + "; Passing ground: " + str(ground_v))
 	if to:
-		if not to.power_processed:
-			if from:
-				print(self, " ", from, " ", from.data, " port is connected above with ", to, " ", to.data)
-			to.set_power(power_v)
-	else:
-		if from:
-			print(self, " ", from, " ", from.data, " port is not connected above")
+		if power_v and not to.power_processed:
+			to.power_propagate(power_v, null)
+		if ground_v and not to.ground_processed:
+			to.power_propagate(null, ground_v)
 	if from:
-		if not from.power_processed:
-			if to:
-				print(self, " ", to, " ", to.data, " port is connected below with ", from, " ", from.data)
-			from.set_power(power_v)
-	else:
-		if to:
-			print(self, " ", from, " ", from.data, " port is not connected below")
-
-## Propagnates ground voltage.
-func set_ground(ground_v: float) -> void:
-	color_wire()
-	if to:
-		if not to.ground_processed:
-			if from:
-				print(self, " ", from, " ", from.data, " port is connected above with ", to, " ", to.data)
-			to.set_ground(ground_v)
-	else:
-		if from:
-			print(self, " ", from, " ", from.data, " port is not connected above")
-	if from:
-		if not from.ground_processed:
-			if to:
-				print(self, " ", to, " ", to.data, " port is connected below with ", from, " ", from.data)
-			from.set_ground(ground_v)
-	else:
-		if to:
-			print(self, " ", from, " ", from.data, " port is not connected below")
+		if power_v and not from.power_processed:
+			from.power_propagate(power_v, null)
+		if ground_v and not from.ground_processed:
+			from.power_propagate(null, ground_v)

@@ -11,13 +11,6 @@ var size: Vector2i:
 func _get_size() -> Vector2i:
 	return Vector2i(1, 1)
 
-## Component's center offset.
-var anchor: Vector2i:
-	get:
-		return _get_anchor()
-func _get_anchor() -> Vector2i:
-	return Vector2i(0, 0)
-
 ## Component's supporting pillars.
 var pillars: Array[Pillar] = []
 
@@ -25,11 +18,12 @@ var pillars: Array[Pillar] = []
 #region Overrides
 
 func _init(_x: int, _y: int, _z: int) -> void:
+	Debugger.debug("Creating component "+classname+" at: ", str(data))
 	super(_x, _y, _z)
 	add_pillars()
 
 #endregion
-#region Funcs
+#region Methods
 
 ## Gets list of surrounding components.
 func neighbours() -> Array[Component]:
@@ -52,28 +46,17 @@ func neighbours() -> Array[Component]:
 func add_pillars() -> void:
 	for _x in range(size.x):
 		for _y in range(size.y):
-			var offset: Vector2i = anchor
-			var pillar: Pillar = Utils.quick_add(self, Pillar, _x - offset.x, _y - offset.y)
+			var pillar: Pillar = Utils.quick_add(self, Pillar, _x-get_anchor().x, _y-get_anchor().y)
 			pillar.from = self
 			pillars.append(pillar)
 
-## Adds a 2D graphic onto the object.
-func make_decal(image_path: String, offset: Vector3) -> void:
-	var v: MeshInstance3D = Utils.quick_add(self, MeshInstance3D)
-	var mesh: PlaneMesh = PlaneMesh.new()
-	mesh.size = Vector2(0.5, 0.5)
-	v.mesh = mesh
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	var image: Image = load(image_path).get_image()
-	material.albedo_texture = ImageTexture.create_from_image(image)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mesh.material = material
-	v.position = offset
-
 ## Removes self from the game.
 func delete() -> void:
-	scene.board.grid.set_at(null, x, y, z)
-	scene.board.remove_child(self)
+	#TODO: Also clear connections
+	for _x in range(size.x):
+		for _y in range(size.y):
+			scene.board.grid.set_at(null, x+_x, y+_y, z)
+	scene.board.components.remove_child(self)
 	queue_free()
 
 #endregion

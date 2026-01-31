@@ -5,9 +5,9 @@ extends Wire
 
 func _init(_x: int, _y: int) -> void:
 	position = Vector3(_x, 0, _y)
-	convert_blender(model_path, false)
 
-static func _get_path() -> String:
-	return "res://obj/Pillar.glb"
+func _ready() -> void:
+	super()
+	apply_blender(scene.settings.models["Pillar"], false)
 
 #endregion

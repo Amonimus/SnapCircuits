@@ -3,18 +3,78 @@
 	"debug_messages": true,
 	"music_volume": 1.0,
 	"sound_volume": 1.0,
+	"models": {
+		"FloorPiece": "res://obj/FloorPiece.glb",
+		"Port": "res://obj/Port.glb",
+		"Pillar": "res://obj/Pillar.glb",
+		"Connector": "res://obj/Connector.glb",
+		"Lightbulb": "res://obj/Lightbulb.glb",
+	},
 	"components": {
 		"Platform": {
-			"path": "res://obj/Platform1x1.glb"
+			"model_path": "res://obj/Platform1x1.glb",
+			"sprite": "res://obj/Stud_icon.png",
+			"base_color": "Blue",
+			"size": {
+				"x": 1,
+				"y": 1
+			},
+			"offset": {
+				"x": 0,
+				"y": 0
+			},
+			"anchor": {
+				"x": 0,
+				"y": 0
+			},
 		},
 		"Power": {
-			"path": "res://obj/Platform1x2.glb"
+			"model_path": "res://obj/Platform1x2.glb",
+			"base_color": "Blue",
+			"size": {
+				"x": 1,
+				"y": 2
+			},
+			"offset": {
+				"x": 0,
+				"y": -1
+			},
+			"anchor": {
+				"x": 0,
+				"y": 1
+			},
 		},
 		"Ground": {
-			"path": "res://obj/Platform1x2.glb"
+			"model_path": "res://obj/Platform1x2.glb",
+			"base_color": "Blue",
+			"size": {
+				"x": 1,
+				"y": 2
+			},
+			"offset": {
+				"x": 0,
+				"y": -1
+			},
+			"anchor": {
+				"x": 0,
+				"y": 1
+			},
 		},
 		"Light": {
-			"path": "res://obj/Platform1x3.glb"
+			"model_path": "res://obj/Platform1x3.glb",
+			"base_color": "Red",
+			"size": {
+				"x": 1,
+				"y": 3
+			},
+			"offset": {
+				"x": 0,
+				"y": -2
+			},
+			"anchor": {
+				"x": 0,
+				"y": 1
+			},
 		}
 	}
 }

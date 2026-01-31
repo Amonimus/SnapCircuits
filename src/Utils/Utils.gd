@@ -6,19 +6,19 @@ class_name Utils
 static var classes: Array[Dictionary] = ProjectSettings.get_global_class_list()
 
 #endregion
-#region Funcs
+#region Methods
 
 ## Creates a Node and automatically uses add_child to parent it.
 static func quick_add(parent: Node, cls: Object, ...args: Array) -> Node:
 	## Debug print
-	var debug_print = func():
+	var _debug_print = func():
 		var classname: String = find_classname(cls)
-		var debug_string: String = "Creating: " + classname
+		var debug_string: String = str(parent) + ": Creating: " + classname
 		if args.size() > 0:
 			debug_string += " with " + str(args)
 		Debugger.debug(debug_string)
 
-	debug_print.call()
+	#_debug_print.call()
 	var node: Node = cls.new.callv(args)
 	parent.add_child(node)
 	return node

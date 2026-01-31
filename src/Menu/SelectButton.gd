@@ -1,4 +1,4 @@
-class_name SelectButton
+class_name ModeButton
 extends Button
 #region Vars
 
@@ -15,13 +15,11 @@ func _ready() -> void:
 	pressed.connect(_button_pressed)
 
 func _button_pressed() -> void:
-	if text == "Platform":
-		scene.ghost.change_ghost(Platform, "Platform")
-	elif text == "Power":
-		scene.ghost.change_ghost(Power, "Power")
-	elif text == "Ground":
-		scene.ghost.change_ghost(Ground, "Ground")
-	elif text == "Light":
-		scene.ghost.change_ghost(Light, "Light")
+	if text == "Idle":
+		scene.camera.click_mode = Camera.ClickMode.IDLE
+	elif text == "Add":
+		scene.camera.click_mode = Camera.ClickMode.ADD
+	elif text == "Remove":
+		scene.camera.click_mode = Camera.ClickMode.REMOVE
 
 #endregion

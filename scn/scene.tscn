@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://j657p8e1h0st"]
+[gd_scene format=3 uid="uid://j657p8e1h0st"]
 
 [ext_resource type="Script" uid="uid://dbc5d5d1ciyrv" path="res://src/System/Scene.gd" id="1_npwe3"]
 
-[node name="Scene" type="Node3D"]
+[node name="Scene" type="Node3D" unique_id=1835558722]
 script = ExtResource("1_npwe3")

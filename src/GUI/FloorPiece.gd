@@ -5,24 +5,22 @@ extends GridPiece
 
 func _init(_x: int, _y: int, _z: int) -> void:
 	super(_x, _y, _z)
-	convert_blender(model_path)
 
 func _ready() -> void:
+	super()
+	apply_blender(scene.settings.models["FloorPiece"])
 	add_light()
 
-static func _get_path() -> String:
-	return "res://obj/FloorPiece.glb"
-
 #endregion
-#region Funcs
+#region Methods
 
 ## Creates a light abobe self
 func add_light():
 	var light: SpotLight3D = Utils.quick_add(self, SpotLight3D)
 	light.rotation.x = deg_to_rad(-90)
-	light.spot_angle = 10
-	light.spot_range = 15
-	light.light_energy = 1
-	light.position = Vector3(0, 10, 0)
+	light.spot_angle = 2.5
+	light.spot_range = 25
+	light.light_energy = 5
+	light.position = Vector3(0, 15, 0)
 
 #endregion

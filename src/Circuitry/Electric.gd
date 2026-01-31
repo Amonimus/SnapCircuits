@@ -24,14 +24,13 @@ var ground_v: float
 
 func _init(_x: int, _y: int, _z: int) -> void:
 	super(_x, _y, _z)
-	add_port(Vector2i(0, 0))
 
 #endregion
 #region Methods
 
 ## Creates a new Port.
-func add_port(_position: Vector2i) -> void:
-	var port: Port = Utils.quick_add(self, Port, self, _position)
+func add_port(_x: int, _y: int) -> void:
+	var port: Port = Utils.quick_add(self, Port, self, _x, _y)
 	ports.append(port)
 
 ## Sets the voltage to zero.
@@ -44,23 +43,22 @@ func reset() -> void:
 		port.color_wire()
 
 ## Applies power voltage.
-func set_power(_power_v: float) -> void:
-	Debugger.info(self, " ", data, " is getting power")
-	power_v = _power_v
-	power_processed = true
+func power_propagate(_power_v, _ground_v) -> void:
+	if _power_v:
+		Debugger.info(self, " ", data, " is getting power: "+str(_power_v))
+		power_v = _power_v
+		power_processed = true
+	if _ground_v:
+		Debugger.info(self, " ", data, " is getting ground: "+str(_ground_v))
+		ground_v = _ground_v
+		ground_processed = true
 	for pillar in pillars:
 		pillar.color_wire()
 	for port in ports:
-		port.set_power(power_v)
+		port.power_propagate(power_v, ground_v)
 
-## Applies ground voltage.
-func set_ground(_ground_v: float) -> void:
-	Debugger.info(self, " ", data, " is getting ground")
-	ground_v = _ground_v
-	ground_processed = true
-	for pillar in pillars:
-		pillar.color_wire()
-	for port in ports:
-		port.set_ground(ground_v)
+## Action to take on each time step.
+func on_step() -> void:
+	pass
 
 #endregion

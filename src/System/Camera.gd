@@ -6,17 +6,25 @@ extends Camera3D
 ##Root
 @onready var scene: RootScene = get_tree().get_current_scene()
 
-## Camera movement speed
+## Camera movement speed.
 var move_speed: float = 0.2
 
-## Camera rotation speed
+## Camera rotation speed.
 var rot_speed: float = 0.05
 
-## Maximum click distance from view
+## Maximum click distance from view.
 var max_distance: int = 100
 
-## Maximum camera height
+## Maximum camera height.
 var max_beight: int = 20
+
+## Handles click mode.
+enum ClickMode {
+	IDLE,
+	ADD,
+	REMOVE
+}
+var click_mode: int = ClickMode.IDLE
 
 #endregion
 #region Overrides
@@ -25,34 +33,40 @@ func _process(_delta):
 
 func _input(event: InputEvent):
 	if event is InputEventMouse:
-		var cursor_piece: StaticBody3D = detect_mouse_object()
-		camera_motion(event, cursor_piece)
-		mouse_action(event, cursor_piece)
+		var cursor_collider: StaticBody3D = detect_mouse_object()
+		camera_motion(event, cursor_collider)
+		mouse_action(event, cursor_collider)
 
 #endregion
 #region Methods
 
-func camera_motion(event: InputEvent, cursor_piece: StaticBody3D) -> void:
+func camera_motion(event: InputEvent, cursor_collider: StaticBody3D) -> void:
 	if event is InputEventMouseMotion:
 		camera_rotate(event)
-		if cursor_piece:
-			highlight_grid(cursor_piece)
+		if cursor_collider:
+			highlight_grid(cursor_collider)
 		else:
 			scene.ghost.visible = false
+			scene.ObjectHighlighted.emit(null)
 
-func mouse_action(event: InputEvent, cursor_piece: StaticBody3D) -> void:
+func mouse_action(event: InputEvent, cursor_collider: StaticBody3D) -> void:
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed() and cursor_piece:
-			click_on_collider(cursor_piece)
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed() and cursor_piece:
-			remove_piece(cursor_piece)
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed and cursor_collider:
+			if click_mode == ClickMode.ADD:
+				click_on_collider(cursor_collider)
+			elif click_mode == ClickMode.REMOVE:
+				remove_piece(cursor_collider)
 		camera_level(event)
 
 ## Rotate the camera according to the mouse position
 func camera_rotate(event: InputEventMouseMotion) -> void:
 	#TODO: There was a setting to lock the cursor
-	rotation.y = deg_to_rad(90+(-event.position.x / get_window().size.x)*180)
-	rotation.x = deg_to_rad((-event.position.y / get_window().size.y)*90)
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		rotation.y = deg_to_rad(90+(-event.position.x / get_window().size.x)*180)
+		rotation.x = deg_to_rad((-event.position.y / get_window().size.y)*90)
+	else:
+		rotation.y += deg_to_rad(-event.relative.x*0.1)
+		rotation.x += deg_to_rad(-event.relative.y*0.1)
 
 ## Move the camera up or down on scroll
 func camera_level(event: InputEventMouseButton) -> void:
@@ -96,50 +110,56 @@ func detect_mouse_object() -> StaticBody3D:
 		return null
 
 ## Show the selection's ghost on top of an object pointed at
-func highlight_grid(body: StaticBody3D):
-	var body_parent = body.get_parent()
-	if body_parent is FloorPiece:
-		scene.ghost.visible = true
-		scene.ghost.position = body_parent.position + Vector3(0, body_parent.layer_height, 0)
-	elif body_parent is Port:
-		scene.ghost.visible = true
-		scene.ghost.position = body_parent.global_position
-	else:
-		scene.ghost.visible = false
+func highlight_grid(body: StaticBody3D) -> void:
+	var body_parent: Object3D = body.get_parent()
+	scene.ObjectHighlighted.emit(body_parent)
+	if click_mode == ClickMode.ADD:
+		if body_parent is FloorPiece:
+			if body_parent.if_nothing_above():
+				scene.ghost.visible = true
+				scene.ghost.position = body_parent.position + Vector3(0, body_parent.layer_height, 0)
+		elif body_parent is Port:
+			if body_parent.if_nothing_above():
+				scene.ghost.visible = true
+				scene.ghost.position = body_parent.global_position
+		else:
+			scene.ghost.visible = false
 
 ## Handle click event against clickable 3D object
 func click_on_collider(body: StaticBody3D) -> void:
-	var body_parent = body.get_parent()
-	if body_parent is FloorPiece:
-		if body_parent.if_nothing_above():
-			var component: Component = scene.ghost.component.new(
-				body_parent.x, body_parent.y, body_parent.z+1
-			)
-			scene.board.add_to_grid(component)
-			scene.audio.play_sound("snd_snap")
-			scene.ghost.visible = false
-
+	var parent_body = body.get_parent()
+	if parent_body is FloorPiece:
+		if parent_body.if_nothing_above():
+			add_component_above(Vector3i(parent_body.x, parent_body.y, parent_body.z+1))
 			scene.board.LayoutChanged.emit()
-	elif body_parent is Port:
-		if body_parent.if_nothing_above():
-			var component: Component = scene.ghost.component.new(
-				body_parent.from.x+body_parent.x,
-				body_parent.from.y+body_parent.y,
-				body_parent.from.z+body_parent.z+1
+	elif parent_body is Port:
+		if parent_body.if_nothing_above():
+			var port_parent: Electric = parent_body.from
+			var component: Component = add_component_above(
+				Vector3i(
+					port_parent.x+parent_body.x,
+					port_parent.y+parent_body.y,
+					parent_body.z+1
+				)
 			)
-			scene.board.add_to_grid(component)
-			scene.audio.play_sound("snd_snap")
-			scene.ghost.visible = false
 
-			body_parent.to = component
-			component.ports.append(body_parent)
+			#TODO: Generalize
+			parent_body.to = component
+			component.ports.append(parent_body)
 
 			scene.board.LayoutChanged.emit()
 
+## Adds new component above theother.
+func add_component_above(pos: Vector3i) -> Component:
+	var component: Component = scene.ghost.component.new(pos.x, pos.y, pos.z)
+	scene.board.add_to_grid(component)
+	scene.audio.play_sound("snd_snap")
+	scene.ghost.visible = false
+	return component
 
 ## Delete selection
-func remove_piece(body: StaticBody3D) -> void:
-	var body_parent = body.get_parent()
-	if body_parent is Component:
-		body_parent.delete()
+func remove_piece(cursor_collider: StaticBody3D) -> void:
+	var component = cursor_collider.get_parent()
+	if component is Component:
+		component.delete()
 		scene.board.LayoutChanged.emit()
